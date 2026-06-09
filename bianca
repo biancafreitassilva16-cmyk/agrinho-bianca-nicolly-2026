@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioDefenda - Guia Interativo MIP</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --secondary: #ff9800;
+            --background: #f1f8e9;
+            --text: #263238;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            background-color: var(--white);
+            margin-bottom: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            border-color: var(--primary-light);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        #resultado {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .alerta-sustentavel {
+            background-color: #e8f5e9;
+            border-left: 5px solid var(--primary-light);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .alerta-economico {
+            background-color: #fff3e0;
+            border-left: 5px solid var(--secondary);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background-color: var(--primary);
+            color: var(--white);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BioDefenda 🌾</h1>
+        <p>Agro Forte, Futuro Sustentável - Guia Interativo de MIP</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <label for="cultura">1. Selecione a Cultura:</label>
+            <select id="cultura" onchange="atualizarSintomas()">
+                <option value="">-- Escolha uma opção --</option>
+                <option value="milho">Milho</option>
+                <option value="soja">Soja</option>
+            </select>
+
+            <label for="sintoma">2. Selecione o Sintoma Visual:</label>
+            <select id="sintoma" disabled>
+                <option value="">-- Selecione a cultura primeiro --</option>
+            </select>
+
+            <button type="button" onclick="diagnosticar()">Gerar Diagnóstico MIP</button>
+        </div>
+
+        <div id="resultado" class="card">
+            <span class="badge">Resultado do Diagnóstico</span>
+            <h2 id="res-praga" style="color: #c62828; margin-bottom: 0.5rem;">Praga Identificada</h2>
+            
+            <p><strong>Descrição do dano:</strong> <span id="res-descricao"></span></p>
+            
+            <div class="alerta-sustentavel">
+                <h3>🌱 Solução Biológica (Prioritária)</h3>
+                <p id="res-biologico"></p>
+            </div>
+
+            <div class="alerta-economico">
+                <h3>📉 Nível de Dano Econômico (NDE)</h3>
+                <p id="res-nde"></p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Projeto Web desenvolvido para o Concurso Agrinho 2026</p>
+    </footer>
+
+    <script>
+        // Banco de dados simulado da aplicação
+        const dadosMIP = {
+            milho: {
+                sintomas: [
+                    { value: "folhas_roídas", text: "Folhas cartucho roídas e perfuradas com excrementos" },
+                    { value: "folhas_raspadas", text: "Folhas raspadas e amarelamento de plantas jovens" }
+                ],
+                pragas: {
+                    folhas_roídas: {
+                        nome: "Lagarta-do-cartucho (Spodoptera frugiperda)",
+                        descricao: "Causa desfolha severa no cartucho do milho, reduzindo drasticamente a área fotossintética da planta.",
+                        biologico: "Liberação de vespinhas *Trichogramma pretiosum* (parasitoide de ovos) ou aplicação de bioinseticidas à base de *Bacillus thuringiensis* (Bt). Preserva polinizadores e inimigos naturais.",
+                        nde: "Aplicar controle apenas se houver mais de 20% de plantas com folhas raspadas/roídas (escala 3 de Davis). Evite aplicações químicas preventivas!"
+                    },
+                    folhas_raspadas: {
+                        nome: "Cigarrografia-do-milho (Dalbulus maidis)",
+                        descricao: "Inseto sugador vetor de patógenos como os enfezamentos pálido e vermelho.",
+                        biologico: "Utilização do fungo entomopatógeno *Beauveria bassiana* ou pulverização com óleo de neem para repelência natural.",
+                        nde: "O monitoramento deve iniciar logo na emergência. O controle biológico deve focar na redução populacional inicial para evitar a pressão da doença."
+                    }
+                }
+            },
+            soja: {
+                sintomas: [
+                    { value: "vagens_perfuradas", text: "Vagens perfuradas e grãos danificados" },
+                    { value: "folhas_com_furos", text: "Folhas com furos pequenos e áreas raspadas" }
+                ],
+                pragas: {
+                    vagens_perfuradas: {
+                        nome: "Percevejo-marrom (Euschistus heros)",
+                        descricao: "Suga a seiva dos ramos e das vagens, murchando os grãos e afetando o rendimento e qualidade das sementes.",
+                        biologico: "Uso do parasitoide de ovos *Telenomus podisi* ou controle com extratos botânicos biodegradáveis.",
+                        nde: "O limite crítico é de 2 percevejos por metro de pano de batida (para grãos) ou 1 percevejo por metro (para campos de semente)."
+                    },
+                    folhas_com_furos: {
+                        nome: "Lagarta-da-soja (Anticarsia gemmatalis)",
+                        descricao: "Consome o limbo foliar deixando apenas as nervuras principais em ataques severos.",
+                        biologico: "Aplicação do Baculovirus anticarsia (controle biológico viral altamente específico que não afeta abelhas).",
+                        nde: "Controle recomendado se a desfolha atingir 30% no período vegetativo ou 15% após a floração."
+                    }
+                }
+            }
+        };
+
+        // Função para atualizar dinamicamente o segundo select baseado na cultura
+        function atualizarSintomas() {
+            const culturaSelect = document.getElementById("cultura");
+            const sintomaSelect = document.getElementById("sintoma");
+            const resultadoDiv = document.getElementById("resultado");
+            
+            resultadoDiv.style.display = "none"; // Esconde resultado anterior
+            sintomaSelect.innerHTML = ""; // Limpa opções
+
+            const culturaSelecionada = culturaSelect.value;
+
+            if (!culturaSelecionada) {
+                sintomaSelect.innerHTML = '<option value="">-- Selecione a cultura primeiro --</option>';
+                sintomaSelect.disabled = true;
+                return;
+            }
+
+            sintomaSelect.disabled = false;
+            sintomaSelect.innerHTML = '<option value="">-- Selecione o sintoma visual --</option>';
+
+            dadosMIP[culturaSelecionada].sintomas.forEach(sintoma => {
+                const option = document.createElement("option");
+                option.value = sintoma.value;
+                option.text = sintoma.text;
+                sintomaSelect.appendChild(option);
+            });
+        }
+
+        // Função que processa e exibe o diagnóstico baseado no MIP
+        function diagnosticar() {
+            const cultura = document.getElementById("cultura").value;
+            const sintoma = document.getElementById("sintoma").value;
+            const resultadoDiv = document.getElementById("resultado");
+
+            if (!cultura || !sintoma) {
+                alert("Por favor, selecione a cultura e o sintoma observado no campo.");
+                return;
+            }
+
+            const dadosPraga = dadosMIP[cultura].pragas[sintoma];
+
+            // Injeta as informações nos elementos HTML correspondentes
+            document.getElementById("res-praga").innerText = dadosPraga.nome;
+            document.getElementById("res-descricao").innerText = dadosPraga.descricao;
+            document.getElementById("res-biologico").innerText = dadosPraga.biologico;
+            document.getElementById("res-nde").innerText = dadosPraga.nde;
+
+            // Mostra o card de resultados na tela
+            resultadoDiv.style.display = "block
